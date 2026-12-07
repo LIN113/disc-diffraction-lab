@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="导入封面，转动光盘，预览不同角度下的盘面刻纹与虹彩。">
+    <meta name="theme-color" content="#101112">
+    <meta name="page-type" content="software">
+    <meta name="site-kind" content="software">
+    <title>光盘刻纹预览</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23101112'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23f5b485' stroke-width='1.9'/%3E%3Ccircle cx='16' cy='16' r='3' fill='none' stroke='%23f5b485' stroke-width='1.9'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="styles.css">
+    <script src="assets/sample-cover.js" defer></script>
+    <script src="recording.js" defer></script>
+    <script src="optics.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#workspace">跳到工作区</a>
+
+    <header class="topbar">
+      <div class="shell topbar-inner">
+        <div class="wordmark">
+          <span class="disc-icon" aria-hidden="true"></span>
+          <span>盘面实验室</span>
+        </div>
+        <span class="privacy">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+            <rect x="5" y="10" width="14" height="10" rx="2"></rect>
+            <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v2"></path>
+          </svg>
+          图片仅在本机处理
+        </span>
+      </div>
+    </header>
+
+    <main class="shell" id="workspace" tabindex="-1">
+      <section class="workbench" aria-labelledby="page-title" data-enter>
+        <h1 id="page-title">光盘刻纹预览</h1>
+
+        <div class="workspace-grid">
+          <div class="preview" id="preview" data-media="bd">
+            <div class="preview-top">
+              <div class="surface-info">
+                <span class="surface-label"><span class="disc-icon" aria-hidden="true"></span>刻录面</span>
+                <span class="view-distance">视距约 <span id="view-distance">30</span> cm</span>
+              </div>
+              <button class="reset-angle" id="reset-angle" type="button">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
+                  <path d="M4 12a8 8 0 1 1 2.3 5.7M4 6v6h6"></path>
+                </svg>
+                视角复位
+              </button>
+            </div>
+
+            <div class="view-control" id="view-control" role="group" tabindex="0"
+                 aria-label="光盘视角" aria-describedby="view-keys">
+              <canvas class="disc" id="disc-surface" aria-hidden="true" data-visual hidden></canvas>
+              <img class="disc disc--still" id="disc-fallback" src="assets/optics-still.webp" alt=""
+                   width="574" height="574" draggable="false">
+            </div>
+            <span class="visually-hidden" id="view-keys">用方向键旋转光盘，按 Home 恢复视角。</span>
+
+            <div class="view-hint" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" class="pointer-icon">
+                <path d="m5 3 14 11-5.9.7L10 20 5 3Z"></path>
+              </svg>
+              <svg viewBox="0 0 24 24" fill="none" class="keyboard-icon">
+                <rect x="3" y="6" width="18" height="12" rx="2"></rect>
+                <path d="M7 10h1m3.5 0h1m3.5 0h1M8 14h8"></path>
+              </svg>
+              <span class="pointer-hint">移动鼠标旋转光盘</span>
+              <span class="keyboard-hint">用方向键旋转光盘</span>
+            </div>
+            <p class="preview-status" id="render-status" role="status" hidden></p>
+          </div>
+
+          <aside class="controls" aria-label="封面与盘面设置">
+            <div class="cover-controls">
+              <h2>封面图像</h2>
+              <input type="file" id="file-input" accept="image/png,image/jpeg,image/webp" hidden>
+              <button class="upload-button" id="upload-button" type="button"
+                      aria-labelledby="upload-title" aria-describedby="upload-formats">
+                <svg class="upload-icon" aria-hidden="true" viewBox="0 0 32 32" fill="none">
+                  <path d="M19 26H7a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3h18a3 3 0 0 1 3 3v8"></path>
+                  <path d="m4 21 6-6a2 2 0 0 1 2.8 0l3.2 3.2 2.5-2.5a2 2 0 0 1 2.8 0L23 17"></path>
+                  <circle cx="20" cy="11" r="1.5"></circle>
+                  <path d="M25 28v-8m-3 3 3-3 3 3"></path>
+                </svg>
+                <span class="upload-title" id="upload-title">选择封面</span>
+                <span class="upload-formats" id="upload-formats">可拖入 PNG、JPG 或 WebP</span>
+              </button>
+              <p class="upload-feedback" id="upload-feedback" role="status"></p>
+              <noscript><p class="upload-feedback">启用 JavaScript 后可导入封面与调整盘面。</p></noscript>
+
+              <div class="source-row">
+                <img class="source-thumb" id="source-thumb" alt="" width="64" height="42">
+                <span class="source-name" id="source-name" role="status" aria-atomic="true">山脊示例</span>
+                <button class="sample-button" id="restore-sample" type="button" hidden>恢复示例</button>
+              </div>
+            </div>
+
+            <div class="disc-controls">
+              <h2>盘面设置</h2>
+              <div class="setting media-setting" role="group" aria-labelledby="media-label">
+                <span id="media-label">盘片类型</span>
+                <div class="segments">
+                  <label>
+                    <input type="radio" name="media" value="cd">
+                    <span>CD</span>
+                  </label>
+                  <label>
+                    <input type="radio" name="media" value="dvd">
+                    <span>DVD</span>
+                  </label>
+                  <label>
+                    <input type="radio" name="media" value="bd" checked>
+                    <span>蓝光</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="setting media-setting" id="mode-setting" role="group" aria-labelledby="mode-label">
+                <span id="mode-label">成像方式</span>
+                <div class="segments segments-two">
+                  <label>
+                    <input type="radio" name="mode" value="gray">
+                    <span>灰阶</span>
+                  </label>
+                  <label>
+                    <input type="radio" name="mode" value="color" checked>
+                    <span>彩色衍射</span>
+                  </label>
+                </div>
+              </div>
+              <p class="setting-note" id="color-note">转动盘面可看到相对两侧的显色区。</p>
+
+              <div class="setting slider-setting">
+                <label for="engraving">刻纹强度</label>
+                <input type="range" id="engraving" min="0" max="100" value="100" aria-valuetext="100%">
+                <output for="engraving" aria-hidden="true">100%</output>
+              </div>
+              <div class="setting slider-setting">
+                <label for="spectrum">衍射强度</label>
+                <input type="range" id="spectrum" min="0" max="100" value="82" aria-valuetext="82%">
+                <output for="spectrum" aria-hidden="true">82%</output>
+              </div>
+              <div class="setting slider-setting">
+                <label for="cover-scale">图片缩放</label>
+                <input type="range" id="cover-scale" min="50" max="160" value="100" aria-valuetext="100%">
+                <output for="cover-scale" aria-hidden="true">100%</output>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
